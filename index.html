@@ -36,7 +36,7 @@
             min-height: 100vh; 
         }
 
-        /* Header Bar: Centered Title + Right-Aligned Tools Button */
+        /* Header Bar: Symmetrical Left & Right Pills + Centered Title */
         .header-bar {
             position: relative;
             width: 100%;
@@ -63,9 +63,17 @@
             text-shadow: 2px 2px 0px rgba(174, 213, 243, 0.5);
         }
 
-        .tools-trigger {
+        .header-actions {
             position: absolute;
-            right: 0;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .header-pill {
+            pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -82,14 +90,14 @@
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
         }
 
-        .tools-trigger:hover {
+        .header-pill:hover {
             transform: translateY(-3px);
             border-color: var(--accent-color);
             box-shadow: 0 10px 22px rgba(33, 150, 243, 0.28);
             background-color: #ffffff;
         }
 
-        .tools-trigger:active {
+        .header-pill:active {
             transform: translateY(-1px);
         }
 
@@ -148,7 +156,7 @@
             color: var(--text-color);
         }
 
-        /* --- TOOLS MODAL --- */
+        /* --- SHARED MODAL (My Desk & Tools) --- */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -169,7 +177,7 @@
             pointer-events: auto;
         }
 
-        .tools-modal {
+        .links-modal {
             background-color: var(--card-bg);
             border-radius: 20px;
             width: 100%;
@@ -182,7 +190,7 @@
             transition: transform 0.22s ease;
         }
 
-        .modal-backdrop.open .tools-modal {
+        .modal-backdrop.open .links-modal {
             transform: translateY(0) scale(1);
         }
 
@@ -224,7 +232,7 @@
             border-color: var(--accent-color);
         }
 
-        .tools-list {
+        .links-list {
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -233,8 +241,8 @@
             padding: 2px;
         }
 
-        /* Compact Horizontal Tool Button */
-        .tool-btn {
+        /* Compact Horizontal Action Button */
+        .link-btn {
             display: flex;
             align-items: center;
             gap: 14px;
@@ -248,14 +256,14 @@
             transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
         }
 
-        .tool-btn:hover {
+        .link-btn:hover {
             background-color: #ffffff;
             border-color: var(--accent-color);
             transform: translateY(-3px);
             box-shadow: 0 10px 22px rgba(33, 150, 243, 0.2);
         }
 
-        .tool-icon {
+        .link-icon {
             width: 42px;
             height: 42px;
             border-radius: 11px;
@@ -267,26 +275,26 @@
             flex-shrink: 0;
         }
 
-        .tool-info {
+        .link-info {
             flex: 1;
             min-width: 0;
         }
 
-        .tool-name {
+        .link-name {
             font-size: 1.05rem;
             font-weight: 600;
             color: var(--text-color);
             line-height: 1.3;
         }
 
-        .tool-desc {
+        .link-desc {
             font-size: 0.85rem;
             color: var(--text-secondary);
             margin-top: 2px;
             line-height: 1.35;
         }
 
-        .tool-arrow {
+        .link-arrow {
             font-size: 1.1rem;
             font-weight: 700;
             color: var(--accent-color);
@@ -294,7 +302,7 @@
             transition: transform 0.22s ease;
         }
 
-        .tool-btn:hover .tool-arrow {
+        .link-btn:hover .link-arrow {
             transform: translate(3px, -3px);
         }
 
@@ -320,15 +328,19 @@
             text-decoration: underline;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 820px) {
             .header-bar {
                 flex-direction: column;
                 gap: 16px;
                 margin-top: 12px;
                 margin-bottom: 28px;
             }
-            .tools-trigger {
+            .header-actions {
                 position: static;
+                pointer-events: auto;
+                justify-content: center;
+                gap: 12px;
+                flex-wrap: wrap;
             }
         }
 
@@ -342,19 +354,22 @@
 
     <header class="header-bar">
         <h1>Rakshann's Projects</h1>
-        <button type="button" class="tools-trigger" id="open-tools-btn">🛠 Tools</button>
+        <div class="header-actions">
+            <button type="button" class="header-pill" id="open-desk-btn">🗂 My Desk</button>
+            <button type="button" class="header-pill" id="open-tools-btn">🛠 Tools</button>
+        </div>
     </header>
 
     <div class="project-grid" id="grid"></div>
 
-    <!-- Tools Modal -->
-    <div class="modal-backdrop" id="tools-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tools-modal-title">
-        <div class="tools-modal">
+    <!-- Shared Modal for My Desk & Tools -->
+    <div class="modal-backdrop" id="links-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="links-modal-title">
+        <div class="links-modal">
             <div class="modal-header">
-                <h2 class="modal-title" id="tools-modal-title">Tools</h2>
-                <button type="button" class="modal-close" id="close-tools-btn" aria-label="Close">✕</button>
+                <h2 class="modal-title" id="links-modal-title">Tools</h2>
+                <button type="button" class="modal-close" id="close-modal-btn" aria-label="Close">✕</button>
             </div>
-            <div class="tools-list" id="tools-list"></div>
+            <div class="links-list" id="links-list"></div>
         </div>
     </div>
 
@@ -379,6 +394,7 @@
             { name: "Brainrot", url: "https://storm-fyre.github.io/brainrot/", img: "Brainrot.png" },
             { name: "CArtle", url: "https://storm-fyre.github.io/CArtle/", img: "CArtle.png" },
             { name: "Trade Explorer", url: "https://storm-fyre.github.io/trade-explorer/", img: "TradeExplorer.png" },
+            { name: "Tolly Guess", url: "https://tollyguess-app.storm-fyre.workers.dev/", img: "TollyguessFun.png" },
             { name: "Countle", url: "https://storm-fyre.github.io/countle/", img: "Countle.png" },
             { name: "Import Tradle", url: "https://storm-fyre.github.io/import-tradle/", img: "ImportTradle.png" },
             { name: "Nationale", url: "https://storm-fyre.github.io/nationle/", img: "Nationale.png" },
@@ -388,9 +404,19 @@
             { name: "Globle Bot(without 🧭)", url: "https://storm-fyre.github.io/globot/", img: "GlobleBot.png" },
             { name: "Globle Bot(with 🧭)", url: "https://storm-fyre.github.io/globot_direction/", img: "DirGlobleBot.png" },
             { name: "Silver Solver", url: "https://storm-fyre.github.io/silversolver/", img: "SilverSolver.png" },
+            { name: "Binge Bebo", url: "https://personal-stream.rakshann14.workers.dev/", img: "BingeBebo.png" },
         ];
 
-        /* Add new tools here — each object becomes a matching button in the Tools modal */
+        /* Add personal links here — opens from the left "My Desk" button */
+        const myDesk = [
+            {
+                name: "Dragonstone",
+                url: "https://dragonstone.pages.dev/",
+                icon: "⬟"
+            },
+        ];
+
+        /* Add public utilities here — opens from the right "Tools" button */
         const tools = [
             {
                 name: "AI Studio Auto-Submit",
@@ -418,53 +444,57 @@
             gridContainer.appendChild(card);
         });
 
-        /* Render Tools List */
-        const toolsList = document.getElementById('tools-list');
-
-        tools.forEach(tool => {
-            const btn = document.createElement('a');
-            btn.className = 'tool-btn';
-            btn.href = tool.url;
-            btn.target = "_blank";
-            btn.rel = "noopener noreferrer";
-
-            btn.innerHTML = `
-                <div class="tool-icon">${tool.icon || '🛠'}</div>
-                <div class="tool-info">
-                    <div class="tool-name">${tool.name}</div>
-                    ${tool.desc ? `<div class="tool-desc">${tool.desc}</div>` : ''}
-                </div>
-                <span class="tool-arrow">↗</span>
-            `;
-
-            toolsList.appendChild(btn);
-        });
-
-        /* Modal Controls */
+        /* Shared Modal Logic for My Desk & Tools */
+        const modalBackdrop = document.getElementById('links-modal-backdrop');
+        const modalTitle = document.getElementById('links-modal-title');
+        const linksList = document.getElementById('links-list');
+        const openDeskBtn = document.getElementById('open-desk-btn');
         const openToolsBtn = document.getElementById('open-tools-btn');
-        const closeToolsBtn = document.getElementById('close-tools-btn');
-        const modalBackdrop = document.getElementById('tools-modal-backdrop');
+        const closeModalBtn = document.getElementById('close-modal-btn');
 
-        function openToolsModal() {
+        function openLinksModal(title, items, fallbackIcon) {
+            modalTitle.textContent = title;
+            linksList.innerHTML = '';
+
+            items.forEach(item => {
+                const btn = document.createElement('a');
+                btn.className = 'link-btn';
+                btn.href = item.url;
+                btn.target = "_blank";
+                btn.rel = "noopener noreferrer";
+
+                btn.innerHTML = `
+                    <div class="link-icon">${item.icon || fallbackIcon}</div>
+                    <div class="link-info">
+                        <div class="link-name">${item.name}</div>
+                        ${item.desc ? `<div class="link-desc">${item.desc}</div>` : ''}
+                    </div>
+                    <span class="link-arrow">↗</span>
+                `;
+
+                linksList.appendChild(btn);
+            });
+
             modalBackdrop.classList.add('open');
             document.body.style.overflow = 'hidden';
         }
 
-        function closeToolsModal() {
+        function closeLinksModal() {
             modalBackdrop.classList.remove('open');
             document.body.style.overflow = '';
         }
 
-        openToolsBtn.addEventListener('click', openToolsModal);
-        closeToolsBtn.addEventListener('click', closeToolsModal);
+        openDeskBtn.addEventListener('click', () => openLinksModal('My Desk', myDesk, '🗂'));
+        openToolsBtn.addEventListener('click', () => openLinksModal('Tools', tools, '🛠'));
+        closeModalBtn.addEventListener('click', closeLinksModal);
 
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) closeToolsModal();
+            if (e.target === modalBackdrop) closeLinksModal();
         });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) {
-                closeToolsModal();
+                closeLinksModal();
             }
         });
     </script>
